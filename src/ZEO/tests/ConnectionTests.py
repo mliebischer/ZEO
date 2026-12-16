@@ -873,6 +873,23 @@ class ReconnectionTests(CommonSetupTearDown):
         perstorage.close()
         self._storage.close()
 
+    def checkNoOidReuseAfterServerRestart(self):
+        # The client gets new oids from the server in batches and keeps
+        # the unused ones.  A restarted server does not know which oids
+        # it gave out before and gives them out again, so the client
+        # must not use oids it got from the old server.
+        self._storage = self.openClientStorage()
+        self._dostore()  # gets a batch of oids and uses one of them
+        self.shutdownServer()
+        self.pollDown()
+        self.startServer(create=0, keep=0)
+        self.pollUp()
+        other = self.openClientStorage()
+        other_oids = {other.new_oid() for i in range(10)}
+        self.assertNotIn(self._storage.new_oid(), other_oids)
+        other.close()
+        self._storage.close()
+
     def checkDisconnectedAbort(self):
         self._storage = self.openClientStorage()
         self._dostore()

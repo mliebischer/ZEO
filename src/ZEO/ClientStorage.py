@@ -440,6 +440,10 @@ class ClientStorage(ZODB.ConflictResolution.ConflictResolvingStorage):
         if self._db is not None:
             self._db.invalidateCache()
 
+        # Drop the oids we got from the old server: a restarted
+        # server may give them out again.
+        self._oids = []
+
         logger.info("%s %s to storage: %s",
                     self.__name__,
                     'Reconnected' if self._connection_generation

@@ -1,6 +1,15 @@
 Changelog
 =========
 
+6.4 (unreleased)
+----------------
+
+- Drop the unused oids a client got from the server when it connects
+  again. A restarted server can give out the same oids again, so
+  two clients could try to store new objects under the same oid
+  (`issue 256 <https://github.com/zopefoundation/ZEO/issues/256>`_).
+
+
 6.3 (2026-11-28)
 ----------------
 
